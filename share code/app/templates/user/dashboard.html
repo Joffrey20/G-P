@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>仪表盘 - NoteShare</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@3.4.15/dist/tailwind.min.css">
+    <style>
+        /* Masonry layout */
+        .masonry-grid {
+            column-count: 1;
+            column-gap: 1.5rem;
+        }
+        @media (min-width: 768px) {
+            .masonry-grid {
+                column-count: 2;
+            }
+        }
+        @media (min-width: 1280px) {
+            .masonry-grid {
+                column-count: 3;
+            }
+        }
+        .masonry-item {
+            break-inside: avoid;
+            margin-bottom: 1.5rem;
+        }
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .line-clamp-4 {
+            display: -webkit-box;
+            -webkit-line-clamp: 4;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-900">
+    <!-- 顶部导航 -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:flex-1">
+                <a href="{{ url_for('main.home') }}" class="text-2xl font-semibold text-indigo-600">NoteShare</a>
+                <div class="relative flex-1">
+                    <form method="get" action="{{ url_for('notes.discover') }}">
+                        <input
+                            type="search"
+                            name="q"
+                            placeholder="搜索标题、标签或作者..."
+                            class="w-full rounded-full border border-slate-200 bg-slate-100 py-3 pl-12 pr-4 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                        >
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35m0 0A7.5 7.5 0 1 0 6.65 6.65a7.5 7.5 0 0 0 9.99 9.99Z" />
+                            </svg>
+                        </span>
+                    </form>
+                </div>
+            </div>
+            <nav class="flex items-center justify-between gap-4 lg:flex-none lg:justify-start">
+                <ul class="flex gap-3 text-sm font-medium text-slate-600 overflow-auto">
+                    <li><a class="hover:text-indigo-600 whitespace-nowrap" href="{{ url_for('notes.categories') }}">学科</a></li>
+                    <li><a class="hover:text-indigo-600 whitespace-nowrap" href="{{ url_for('notes.categories') }}?grade=all">年级</a></li>
+                    <li><a class="hover:text-indigo-600 whitespace-nowrap" href="{{ url_for('notes.categories') }}">分类</a></li>
+                    <li><a class="hover:text-indigo-600 whitespace-nowrap" href="{{ url_for('notes.discover') }}">标签</a></li>
+                </ul>
+                <a href="{{ url_for('user.dashboard') }}" class="flex items-center gap-2">
+                    <img
+                        src="{{ user.avatar_url or url_for('static', filename='img/avatar-placeholder.png') }}"
+                        alt="avatar"
+                        class="h-11 w-11 rounded-full object-cover border border-indigo-100 shadow-sm"
+                    >
+                </a>
+                <a href="{{ url_for('user.logout') }}" class="text-sm text-slate-500 hover:text-red-500">退出</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 主内容区域 -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10">
+        <div class="flex items-baseline justify-between mb-6">
+            <div>
+                <h1 class="text-3xl font-bold text-slate-900">你好，{{ user.username }} 👋</h1>
+                <p class="mt-2 text-sm text-slate-500">这里是你的知识宇宙，继续创作并分享灵感笔记吧。</p>
+            </div>
+            <div class="hidden lg:flex items-center gap-3">
+                <a href="{{ url_for('notes.create') }}" class="inline-flex items-center gap-2 rounded-full bg-indigo-500 px-6 py-3 text-sm font-semibold text-white shadow-md hover:bg-indigo-600 transition">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m7-7H5" />
+                    </svg>
+                    新建笔记
+                </a>
+            </div>
+        </div>
+
+        <section aria-label="笔记流">
+            {% if notes %}
+                <div class="masonry-grid">
+                    {% for note in notes %}
+                        <article class="masonry-item rounded-3xl bg-white shadow-lg shadow-indigo-50/50 overflow-hidden transition hover:-translate-y-1 hover:shadow-xl">
+                            {% if note.cover_url %}
+                                <a href="{{ url_for('notes.detail', note_id=note.id) }}">
+                                    <img src="{{ note.cover_url }}" alt="{{ note.title }}" class="w-full object-cover aspect-square">
+                                </a>
+                            {% endif %}
+                            <div class="p-6">
+                                <header class="flex items-start gap-3 mb-4">
+                                    <a href="{{ url_for('notes.detail', note_id=note.id) }}" class="flex-1">
+                                        <h2 class="text-lg font-semibold text-slate-900 leading-snug line-clamp-2">{{ note.title }}</h2>
+                                    </a>
+                                </header>
+                                <div class="flex items-center gap-3 mb-4">
+                                    <img src="{{ note.author.avatar_url or url_for('static', filename='img/avatar-placeholder.png') }}" alt="{{ note.author.nickname or note.author.username }}" class="h-9 w-9 rounded-full object-cover shadow-sm">
+                                    <div>
+                                        <p class="text-sm font-medium text-slate-700">{{ note.author.nickname or note.author.username }}</p>
+                                        <p class="text-xs text-slate-400">{{ note.updated_at.strftime('%Y-%m-%d') if note.updated_at else note.created_at.strftime('%Y-%m-%d') }}</p>
+                                    </div>
+                                </div>
+                                {% if note.excerpt_html %}
+                                    <div class="mb-5 text-sm leading-relaxed text-slate-600 break-words">
+                                        {{ note.excerpt_html|safe }}
+                                    </div>
+                                {% elif note.excerpt %}
+                                    <p class="mb-5 text-sm leading-relaxed text-slate-600 line-clamp-4">{{ note.excerpt }}</p>
+                                {% endif %}
+                                <footer class="flex items-center justify-between pt-4 border-t border-slate-100">
+                                    <div class="flex items-center gap-5 text-slate-500 text-sm">
+                                        <button class="flex items-center gap-1 hover:text-rose-500 transition" type="button">
+                                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="m21 8.25-9 9-5-5 1.5-1.5 3.5 3.5 7.5-7.5Z"/>
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="m12 4 1.17 2.36 2.6.38-1.88 1.83.44 2.58L12 10.77l-2.33 1.23.44-2.58-1.88-1.83 2.6-.38L12 4Z"/>
+                                            </svg>
+                                            {{ note.like_count or 0 }}
+                                        </button>
+                                        <a href="{{ url_for('notes.detail', note_id=note.id) }}#comments" class="flex items-center gap-1 hover:text-indigo-500 transition">
+                                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h6m1 8-4-4H7a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4h-2l-3 4Z"/>
+                                            </svg>
+                                            {{ note.comment_count or 0 }}
+                                        </a>
+                                        <button class="flex items-center gap-1 hover:text-amber-500 transition" type="button">
+                                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 4h14v16l-7-3-7 3V4Z"/>
+                                            </svg>
+                                            {{ note.favorite_count or 0 }}
+                                        </button>
+                                    </div>
+                                    <a href="{{ url_for('notes.detail', note_id=note.id) }}" class="text-sm font-medium text-indigo-600 hover:text-indigo-700">查看详情 →</a>
+                                </footer>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="flex flex-col items-center justify-center py-24 bg-white rounded-3xl shadow-inner border border-dashed border-slate-200">
+                    <svg class="h-16 w-16 text-indigo-200 mb-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m6-6H6"/>
+                        <circle cx="12" cy="12" r="9"></circle>
+                    </svg>
+                    <h3 class="text-xl font-semibold text-slate-800 mb-2">还没有笔记</h3>
+                    <p class="text-sm text-slate-500 mb-6">开启第一篇灵感笔记，分享给更多朋友吧。</p>
+                    <a href="{{ url_for('notes.create') }}" class="inline-flex items-center gap-2 rounded-full bg-indigo-500 px-6 py-3 text-sm font-semibold text-white hover:bg-indigo-600 transition">
+                        开始创作
+                    </a>
+                </div>
+            {% endif %}
+        </section>
+    </main>
+
+    <!-- 浮动新建按钮 -->
+    <a
+        href="{{ url_for('notes.create') }}"
+        class="fixed bottom-8 right-6 inline-flex items-center gap-2 rounded-full bg-indigo-500 px-5 py-3 text-sm font-semibold text-white shadow-xl shadow-indigo-500/30 hover:bg-indigo-600 transition transform hover:scale-105"
+        aria-label="新建笔记"
+    >
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m6-6H6" />
+        </svg>
+        新建笔记
+    </a>
+</body>
+</html>
+

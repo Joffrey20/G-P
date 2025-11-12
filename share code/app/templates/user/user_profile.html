@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ profile_user.nickname or profile_user.username }} 的主页 - NoteShare</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@3.4.15/dist/tailwind.min.css">
+</head>
+<body class="bg-slate-50 text-slate-900">
+    <header class="bg-white border-b border-slate-200">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+            <div class="flex items-center gap-5">
+                <img
+                    src="{{ profile_user.avatar_url or url_for('static', filename='img/avatar-placeholder.png') }}"
+                    alt="{{ profile_user.nickname or profile_user.username }}"
+                    class="h-24 w-24 rounded-full object-cover border-4 border-indigo-100 shadow-md"
+                >
+                <div>
+                    <h1 class="text-2xl font-semibold">
+                        {{ profile_user.nickname or profile_user.username }}
+                    </h1>
+                    <p class="mt-2 text-sm text-slate-500 leading-relaxed max-w-xl">
+                        {{ profile_user.bio or "这个用户很神秘，还没有填写简介。" }}
+                    </p>
+                    <div class="mt-4 flex flex-wrap items-center gap-4 text-sm text-slate-500">
+                        <span>加入时间：{{ profile_user.created_at.strftime('%Y-%m-%d') if profile_user.created_at else '未知' }}</span>
+                        <span>角色：{{ profile_user.role|capitalize }}</span>
+                    </div>
+                </div>
+            </div>
+            {% if can_edit %}
+                <div class="flex items-center gap-3">
+                    <a href="{{ url_for('user.edit_profile') }}" class="inline-flex items-center gap-2 rounded-full border border-indigo-500 px-5 py-2 text-sm font-semibold text-indigo-600 hover:bg-indigo-50 transition">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 21h16M12 17h.01M7 3h10a2 2 0 0 1 2 2v12H5V5a2 2 0 0 1 2-2Z" />
+                        </svg>
+                        编辑资料
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-10 flex flex-col gap-10">
+        <!-- 统计信息 -->
+        <section class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+            <a href="{{ url_for('user.following', user_id=profile_user.id) }}" class="rounded-3xl bg-white border border-slate-200 p-6 shadow-sm hover:shadow-md transition flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-slate-500">我关注的人</p>
+                    <p class="mt-2 text-2xl font-semibold text-indigo-600">{{ following_count }}</p>
+                </div>
+                <span class="text-indigo-500 text-lg">→</span>
+            </a>
+            <a href="{{ url_for('user.followers', user_id=profile_user.id) }}" class="rounded-3xl bg-white border border-slate-200 p-6 shadow-sm hover:shadow-md transition flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-slate-500">关注我的人</p>
+                    <p class="mt-2 text-2xl font-semibold text-indigo-600">{{ followers_count }}</p>
+                </div>
+                <span class="text-indigo-500 text-lg">→</span>
+            </a>
+            <div class="rounded-3xl bg-white border border-slate-200 p-6 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-slate-500">我的笔记</p>
+                    <p class="mt-2 text-2xl font-semibold text-indigo-600">{{ notes|length }}</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 我的笔记 -->
+        <section>
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl font-semibold">我的笔记</h2>
+                {% if can_edit %}
+                    <a href="{{ url_for('notes.create') }}" class="inline-flex items-center gap-2 rounded-full bg-indigo-500 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-600 transition">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m6-6H6" />
+                        </svg>
+                        新建笔记
+                    </a>
+                {% endif %}
+            </div>
+            {% if notes %}
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {% for note in notes %}
+                        <article class="rounded-3xl bg-white border border-slate-200 shadow-sm overflow-hidden hover:shadow-md transition">
+                            {% if note.cover_url %}
+                                <a href="{{ url_for('notes.detail', note_id=note.id) }}">
+                                    <img src="{{ note.cover_url }}" alt="{{ note.title }}" class="h-52 w-full object-cover">
+                                </a>
+                            {% endif %}
+                            <div class="p-6 flex flex-col gap-3">
+                                <div>
+                                    <a href="{{ url_for('notes.detail', note_id=note.id) }}" class="block text-lg font-semibold text-slate-900 hover:text-indigo-600 transition">
+                                        {{ note.title }}
+                                    </a>
+                                    <p class="mt-2 text-sm text-slate-500 line-clamp-3">
+                                        {{ note.summary or note.excerpt or "" }}
+                                    </p>
+                                </div>
+                                <div class="flex items-center justify-between text-xs text-slate-400">
+                                    <span>更新于 {{ note.updated_at.strftime('%Y-%m-%d %H:%M') if note.updated_at else note.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                                    <span>{{ note.visibility_label or "公开" }}</span>
+                                </div>
+                                {% if can_edit %}
+                                    <div class="flex gap-3">
+                                        <a href="{{ url_for('notes.edit', note_id=note.id) }}" class="flex-1 inline-flex justify-center items-center rounded-full border border-indigo-500 px-3 py-2 text-sm font-medium text-indigo-600 hover:bg-indigo-50 transition">编辑</a>
+                                        <form method="post" action="{{ url_for('notes.delete', note_id=note.id) }}" class="flex-1">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="w-full inline-flex justify-center items-center rounded-full border border-rose-400 px-3 py-2 text-sm font-medium text-rose-500 hover:bg-rose-50 transition" onclick="return confirm('确定要删除该笔记吗？');">
+                                                删除
+                                            </button>
+                                        </form>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="rounded-3xl bg-white border border-dashed border-slate-200 p-10 text-center text-sm text-slate-500">
+                    还没有笔记内容。
+                    {% if can_edit %}
+                        <a href="{{ url_for('notes.create') }}" class="text-indigo-500 font-medium">立即创作 →</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </section>
+
+        <!-- 关注 & 粉丝 -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="rounded-3xl bg-white border border-slate-200 shadow-sm">
+                <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+                    <h3 class="text-lg font-semibold">我关注的人</h3>
+                    <a class="text-sm text-indigo-500 hover:text-indigo-600" href="{{ url_for('user.following', user_id=profile_user.id) }}">查看全部 →</a>
+                </div>
+                <ul class="divide-y divide-slate-100">
+                    {% if following %}
+                        {% for followee in following %}
+                            <li class="px-6 py-4 flex items-center gap-4 hover:bg-slate-50 transition">
+                                <a href="{{ url_for('user.profile', user_id=followee.id) }}" class="flex items-center gap-3">
+                                    <img src="{{ followee.avatar_url or url_for('static', filename='img/avatar-placeholder.png') }}" alt="{{ followee.nickname or followee.username }}" class="h-10 w-10 rounded-full object-cover">
+                                    <span class="text-sm font-medium">{{ followee.nickname or followee.username }}</span>
+                                </a>
+                                <span class="ml-auto text-xs text-slate-400">{{ followee.bio or "暂无简介" }}</span>
+                            </li>
+                        {% endfor %}
+                    {% else %}
+                        <li class="px-6 py-6 text-sm text-slate-500 text-center">暂未关注任何人。</li>
+                    {% endif %}
+                </ul>
+            </div>
+
+            <div class="rounded-3xl bg-white border border-slate-200 shadow-sm">
+                <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+                    <h3 class="text-lg font-semibold">关注我的人</h3>
+                    <a class="text-sm text-indigo-500 hover:text-indigo-600" href="{{ url_for('user.followers', user_id=profile_user.id) }}">查看全部 →</a>
+                </div>
+                <ul class="divide-y divide-slate-100">
+                    {% if followers %}
+                        {% for follower in followers %}
+                            <li class="px-6 py-4 flex items-center gap-4 hover:bg-slate-50 transition">
+                                <a href="{{ url_for('user.profile', user_id=follower.id) }}" class="flex items-center gap-3">
+                                    <img src="{{ follower.avatar_url or url_for('static', filename='img/avatar-placeholder.png') }}" alt="{{ follower.nickname or follower.username }}" class="h-10 w-10 rounded-full object-cover">
+                                    <span class="text-sm font-medium">{{ follower.nickname or follower.username }}</span>
+                                </a>
+                                <span class="ml-auto text-xs text-slate-400">{{ follower.bio or "暂无简介" }}</span>
+                            </li>
+                        {% endfor %}
+                    {% else %}
+                        <li class="px-6 py-6 text-sm text-slate-500 text-center">还没有粉丝，继续努力分享好内容吧。</li>
+                    {% endif %}
+                </ul>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
+

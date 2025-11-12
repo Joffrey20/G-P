@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>笔记分享系统 - 首页</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <style>
+        :root {
+            --primary-color: #4c6ef5;
+            --text-color: #1f2933;
+            --muted-color: #6c7a89;
+            --background-color: #f4f6fb;
+            --card-background: #ffffff;
+            --border-radius: 18px;
+            --shadow-sm: 0 10px 30px rgba(76, 110, 245, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Helvetica Neue", Arial, sans-serif;
+            background: var(--background-color);
+            color: var(--text-color);
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(12px);
+            background: rgba(255, 255, 255, 0.85);
+            border-bottom: 1px solid rgba(76, 110, 245, 0.08);
+        }
+
+        .navbar {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 18px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .navbar-left {
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: var(--primary-color);
+            letter-spacing: 1px;
+        }
+
+        .navbar-center {
+            display: flex;
+            gap: 28px;
+            font-size: 1rem;
+        }
+
+        .navbar-center a {
+            padding: 6px 0;
+            position: relative;
+        }
+
+        .navbar-center a::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -6px;
+            width: 0;
+            height: 2px;
+            background: var(--primary-color);
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+
+        .navbar-center a:hover::after {
+            width: 100%;
+        }
+
+        .navbar-right {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 8px 18px;
+            border-radius: 999px;
+            border: 1px solid rgba(76, 110, 245, 0.35);
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.25s ease;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: #fff;
+            border-color: transparent;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            background: rgba(76, 110, 245, 0.08);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 14px 34px rgba(76, 110, 245, 0.2);
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 32px auto;
+            padding: 0 32px 64px;
+        }
+
+        .intro-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 32px;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+        }
+
+        .intro-text h1 {
+            font-size: 2.4rem;
+            margin: 0 0 12px;
+        }
+
+        .intro-text p {
+            margin: 0;
+            color: var(--muted-color);
+            font-size: 1.05rem;
+        }
+
+        .notes-grid {
+            column-gap: 24px;
+            column-count: 3;
+        }
+
+        @media (max-width: 1024px) {
+            .notes-grid {
+                column-count: 2;
+            }
+        }
+
+        @media (max-width: 680px) {
+            .navbar {
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .navbar-center {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .notes-grid {
+                column-count: 1;
+            }
+        }
+
+        .note-card {
+            display: inline-block;
+            width: 100%;
+            margin: 0 0 24px;
+            border-radius: var(--border-radius);
+            background: var(--card-background);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .note-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 16px 40px rgba(15, 23, 42, 0.12);
+        }
+
+        .note-cover {
+            width: 100%;
+            aspect-ratio: 4 / 5;
+            object-fit: cover;
+        }
+
+        .note-content {
+            padding: 18px 20px 20px;
+        }
+
+        .note-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 0 0 12px;
+            line-height: 1.4;
+        }
+
+        .note-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            color: var(--muted-color);
+        }
+
+        .note-meta span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        footer {
+            padding: 32px;
+            text-align: center;
+            background: #111827;
+            color: rgba(255, 255, 255, 0.78);
+        }
+
+        footer a {
+            color: rgba(255, 255, 255, 0.78);
+            margin: 0 12px;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="navbar">
+            <div class="navbar-left">NoteShare</div>
+            <nav class="navbar-center">
+                <a href="{{ url_for('main.home') }}">主页</a>
+                <a href="{{ url_for('notes.discover') }}">发现</a>
+                <a href="{{ url_for('notes.categories') }}">分类</a>
+                <a href="{{ url_for('main.about') }}">关于</a>
+            </nav>
+            <div class="navbar-right">
+                <a class="btn btn-outline" href="{{ url_for('user.login') }}">登录</a>
+                <a class="btn btn-primary" href="{{ url_for('user.register') }}">注册</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="intro-section">
+            <div class="intro-text">
+                <h1>发现与分享灵感笔记</h1>
+                <p>探索来自学习达人与创作者的精选内容，收藏好笔记，启发新思路。</p>
+            </div>
+            <div class="intro-actions">
+                <a class="btn btn-primary" href="{{ url_for('notes.create') }}">立即创作</a>
+                <a class="btn btn-outline" href="{{ url_for('notes.discover') }}">浏览更多</a>
+            </div>
+        </section>
+
+        <section aria-label="公开笔记">
+            <div class="notes-grid">
+                {% if public_notes %}
+                    {% for note in public_notes %}
+                        <article class="note-card">
+                            <a href="{{ url_for('notes.detail', note_id=note.id) }}">
+                                <img class="note-cover" src="{{ note.cover_url or url_for('static', filename='img/default-cover.jpg') }}" alt="{{ note.title }}">
+                            </a>
+                            <div class="note-content">
+                                <h2 class="note-title">
+                                    <a href="{{ url_for('notes.detail', note_id=note.id) }}">{{ note.title }}</a>
+                                </h2>
+                                <div class="note-meta">
+                                    <span>
+                                        <img src="{{ note.author.avatar_url or url_for('static', filename='img/avatar-placeholder.png') }}" alt="avatar" width="24" height="24" style="border-radius:50%; object-fit:cover;">
+                                        {{ note.author.nickname or note.author.username }}
+                                    </span>
+                                    <span>
+                                        ❤️ {{ note.like_count or 0 }}
+                                    </span>
+                                </div>
+                            </div>
+                        </article>
+                    {% endfor %}
+                {% else %}
+                    <p style="text-align:center; color: var(--muted-color); font-size: 1rem;">暂无公开笔记，快去分享你的第一篇吧！</p>
+                {% endif %}
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div>© {{ current_year }} NoteShare. 保留所有权利。</div>
+        <div>
+            <a href="{{ url_for('main.contact') }}">联系我们</a>
+            <a href="{{ url_for('main.about') }}">关于我们</a>
+            <a href="{{ url_for('main.terms') }}">使用条款</a>
+            <a href="{{ url_for('main.privacy') }}">隐私政策</a>
+        </div>
+    </footer>
+</body>
+</html>
